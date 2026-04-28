@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlops-client
+  labels:
+    app: mlops-client
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mlops-client
+  template:
+    metadata:
+      labels:
+        app: mlops-client
+    spec:
+      containers:
+      - name: mlops-client
+        image: mlops-client:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8501
+        env:
+        - name: API_URL
+          # Uses the backend ClusterIP service name for internal DNS resolution
+          value: "http://mlops-server-svc:8000"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "250m"

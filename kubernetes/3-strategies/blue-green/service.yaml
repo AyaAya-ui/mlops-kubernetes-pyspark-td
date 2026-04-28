@@ -1,0 +1,17 @@
+# Service pointant actuellement vers BLUE (v0.1.0)
+# Pour switcher vers GREEN : changer "version: blue" en "version: green"
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlops-server-svc
+  labels:
+    app: mlops-server
+spec:
+  type: NodePort
+  ports:
+  - port: 8000
+    nodePort: 30003
+    protocol: TCP
+  selector:
+    app: mlops-server
+    version: blue   # <<< changer en "green" pour basculer le trafic

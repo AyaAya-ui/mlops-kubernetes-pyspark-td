@@ -1,0 +1,50 @@
+# api:0.1.0 en PROD
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api-pod
+  namespace: prod
+  labels:
+    app: api
+    environment: prod
+spec:
+  containers:
+  - name: api
+    image: api:0.1.0
+    imagePullPolicy: IfNotPresent
+    ports:
+    - containerPort: 8000
+---
+# api:0.2.0 en QUALIF
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api-pod
+  namespace: qualif
+  labels:
+    app: api
+    environment: qualif
+spec:
+  containers:
+  - name: api
+    image: api:0.2.0
+    imagePullPolicy: IfNotPresent
+    ports:
+    - containerPort: 8000
+---
+# api:0.3.0 en DEV
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api-pod
+  namespace: dev
+  labels:
+    app: api
+    environment: dev
+spec:
+  containers:
+  - name: api
+    image: api:0.3.0
+    imagePullPolicy: IfNotPresent
+    ports:
+    - containerPort: 8000

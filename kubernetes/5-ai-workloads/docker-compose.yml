@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  mcp-math:
+    build: ./mcp-server
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import socket; s=socket.socket(); s.settimeout(2); s.connect(('localhost',8000)); s.close()\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  agent:
+    build: ./agent
+    environment:
+      - MCP_SERVER_URL=http://mcp-math:8000/sse
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434/v1
+      - MODEL_NAME=mistral
+    depends_on:
+      mcp-math:
+        condition: service_healthy
+    # Agent runs once and exits — restart on failure for demo purposes
+    restart: on-failure
+
+  # Optional: include Ollama if not already running externally
+  # ollama:
+  #   image: ollama/ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+
+# volumes:
+#   ollama_data:

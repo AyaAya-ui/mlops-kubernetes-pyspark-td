@@ -1,0 +1,16 @@
+# Le service sélectionne TOUS les pods avec app=mlops-server
+# (stable ET canary) — le trafic est réparti au prorata des replicas
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlops-server-svc
+  labels:
+    app: mlops-server
+spec:
+  type: NodePort
+  ports:
+  - port: 8000
+    nodePort: 30004
+    protocol: TCP
+  selector:
+    app: mlops-server   # matche stable ET canary

@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: model-retrainer
+spec:
+  schedule: "*/1 * * * *"   # Toutes les minutes
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: retrainer
+            image: curlimages/curl
+            args:
+            - /bin/sh
+            - -c
+            - |
+              echo "=== Sending prediction request to Iris API ==="
+              curl -s -X POST http://mlops-server-svc:8000/predict \
+                -H 'Content-Type: application/json' \
+                -d '{"sepal_length": 5.1, "sepal_width": 3.5, "petal_length": 1.4, "petal_width": 0.2}' \
+              && echo "" && echo "=== Request successful ==="
+          restartPolicy: OnFailure

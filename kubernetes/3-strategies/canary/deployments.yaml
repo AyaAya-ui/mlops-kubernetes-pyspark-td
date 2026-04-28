@@ -1,0 +1,66 @@
+# =============================================================
+# CANARY DEPLOYMENT
+# Stable = 9 replicas (90% du trafic) — v0.1.0
+# Canary = 1 replica  (10% du trafic) — v0.2.0
+#
+# Le Service sélectionne les deux via le label "app: mlops-server"
+# Le trafic est distribué proportionnellement au nombre de replicas.
+#
+# Pour augmenter le canary : augmenter ses replicas, réduire ceux du stable
+# Pour valider et migrer entièrement : scale stable à 0, canary à 10
+# Pour rollback : scale canary à 0
+# =============================================================
+
+# STABLE — version de production (90% du trafic)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlops-server-stable
+  labels:
+    app: mlops-server
+    version: stable
+spec:
+  replicas: 9
+  selector:
+    matchLabels:
+      app: mlops-server
+      version: stable
+  template:
+    metadata:
+      labels:
+        app: mlops-server
+        version: stable
+    spec:
+      containers:
+      - name: mlops-server
+        image: mlops-server:0.1.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+---
+# CANARY — nouvelle version (10% du trafic)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlops-server-canary
+  labels:
+    app: mlops-server
+    version: canary
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mlops-server
+      version: canary
+  template:
+    metadata:
+      labels:
+        app: mlops-server
+        version: canary
+    spec:
+      containers:
+      - name: mlops-server
+        image: mlops-server:0.2.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000

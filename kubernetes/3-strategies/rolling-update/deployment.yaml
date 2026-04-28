@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlops-server
+  labels:
+    app: mlops-server
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mlops-server
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1   # max 1 pod hors service pendant la mise à jour
+      maxSurge: 1         # max 1 pod supplémentaire pendant la mise à jour
+  template:
+    metadata:
+      labels:
+        app: mlops-server
+    spec:
+      containers:
+      - name: mlops-server
+        image: mlops-server:0.2.0   # Changer ici pour upgrader (0.1.0 -> 0.2.0 -> 0.3.0)
+        imagePullPolicy: Always      # Toujours puller la dernière image avec ce tag
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "250m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8000
+          initialDelaySeconds: 15
+          periodSeconds: 20

@@ -1,0 +1,64 @@
+# =============================================================
+# BLUE/GREEN DEPLOYMENT
+# Blue  = version stable en production (v0.1.0)
+# Green = nouvelle version à tester  (v0.2.0)
+#
+# Pour basculer le trafic vers green :
+#   kubectl patch service mlops-server-svc -p '{"spec":{"selector":{"version":"green"}}}'
+# Pour rollback vers blue :
+#   kubectl patch service mlops-server-svc -p '{"spec":{"selector":{"version":"blue"}}}'
+# =============================================================
+
+# BLUE — version actuelle en production
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlops-server-blue
+  labels:
+    app: mlops-server
+    version: blue
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mlops-server
+      version: blue
+  template:
+    metadata:
+      labels:
+        app: mlops-server
+        version: blue
+    spec:
+      containers:
+      - name: mlops-server
+        image: mlops-server:0.1.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+---
+# GREEN — nouvelle version
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlops-server-green
+  labels:
+    app: mlops-server
+    version: green
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mlops-server
+      version: green
+  template:
+    metadata:
+      labels:
+        app: mlops-server
+        version: green
+    spec:
+      containers:
+      - name: mlops-server
+        image: mlops-server:0.2.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000

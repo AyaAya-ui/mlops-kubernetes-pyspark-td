@@ -1,0 +1,48 @@
+# Avant d'appliquer ce fichier, créer le Secret :
+#   kubectl create secret generic api-secrets --from-literal=api-key=supersecretkey123
+#   kubectl create secret generic db-secret --from-literal=password=mysecretpassword
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlops-server
+  labels:
+    app: mlops-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mlops-server
+  template:
+    metadata:
+      labels:
+        app: mlops-server
+    spec:
+      containers:
+      - name: mlops-server
+        image: mlops-server:0.1.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        env:
+        # Depuis le ConfigMap
+        - name: API_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: api-config
+              key: API_NAME
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: api-config
+              key: LOG_LEVEL
+        - name: API_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: api-config
+              key: API_ENV
+        # Depuis le Secret
+        - name: API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: api-secrets
+              key: api-key

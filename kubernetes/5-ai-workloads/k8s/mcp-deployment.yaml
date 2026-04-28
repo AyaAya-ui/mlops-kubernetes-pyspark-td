@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-math
+  labels:
+    app: mcp-math
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mcp-math
+  template:
+    metadata:
+      labels:
+        app: mcp-math
+    spec:
+      containers:
+      - name: mcp-math
+        image: mcp-math:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "250m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-math-svc
+  labels:
+    app: mcp-math
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8000
+    targetPort: 8000
+    protocol: TCP
+  selector:
+    app: mcp-math

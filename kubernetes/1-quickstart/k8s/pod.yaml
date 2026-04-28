@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api-pod
+  labels:
+    app: api
+    version: "0.1.0"
+spec:
+  containers:
+  - name: api
+    image: api:0.1.0
+    imagePullPolicy: IfNotPresent
+    ports:
+    - containerPort: 8000

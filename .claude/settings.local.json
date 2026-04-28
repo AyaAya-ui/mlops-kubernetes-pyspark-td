@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(where mongod:*)",
+      "Bash(docker --version)",
+      "Bash(python -c ':*)",
+      "Bash(conda env:*)",
+      "Bash(ls /c/Users/ayame/anaconda3/envs/pyspark-tutorial/Scripts/jupyter*)",
+      "Bash(ls /c/Users/ayame/anaconda3/envs/pyspark-tutorial/Library/bin/java*)",
+      "Bash(ls /c/Users/ayame/anaconda3/envs/pyspark-tutorial/jre/bin/java*)",
+      "Bash(cat /c/Users/ayame/anaconda3/envs/pyspark-tutorial/etc/conda/activate.d/*.bat)",
+      "Read(//c/Users/ayame/anaconda3/envs/pyspark39/**)",
+      "Bash(dir /s /b \"C:\\\\Users\\\\ayame\\\\Desktop\\\\rendu\\\\kubernetes\")"
+    ]
+  }
+}

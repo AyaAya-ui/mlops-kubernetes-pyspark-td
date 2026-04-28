@@ -1,0 +1,20 @@
+version: '3'
+
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    image: mlops-server
+    ports:
+      - "8000:8000"
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    image: mlops-client
+    ports:
+      - "8501:8501"
+    depends_on:
+      - server

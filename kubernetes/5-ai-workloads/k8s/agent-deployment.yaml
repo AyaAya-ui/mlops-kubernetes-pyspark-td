@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent
+  labels:
+    app: agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agent
+  template:
+    metadata:
+      labels:
+        app: agent
+    spec:
+      containers:
+      - name: agent
+        image: agent:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        # Utilise le nom du Service K8s comme DNS interne
+        - name: MCP_SERVER_URL
+          value: "http://mcp-math-svc:8000/sse"
+        - name: OLLAMA_BASE_URL
+          value: "http://ollama:11434/v1"   # Si Ollama est dans le même cluster
+        - name: MODEL_NAME
+          value: "mistral"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "250m"
